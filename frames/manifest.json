@@ -1,0 +1,32 @@
+{
+  "source": {
+    "filename": "DJI_0569_aleph2-restyle_1_rhea1.mp4",
+    "duration": 10.0,
+    "resolution": "3840x2160",
+    "fps": 24.0,
+    "codec": "hevc",
+    "total_source_frames": 240
+  },
+  "frames": {
+    "target_count": 110,
+    "format": "webp",
+    "quality": 68,
+    "naming_pattern": "frame-{NNNN}.webp"
+  },
+  "recommended_scroll_height": "350vh",
+  "created": "2026-07-27T11:13:58",
+  "desktop": {
+    "resolution": "1920x1080",
+    "actual_count": 110,
+    "total_bytes": 14076754,
+    "avg_frame_bytes": 127970,
+    "total_mb": 13.42
+  },
+  "mobile": {
+    "resolution": "960x540",
+    "actual_count": 110,
+    "total_bytes": 5461246,
+    "avg_frame_bytes": 49647,
+    "total_mb": 5.21
+  }
+}

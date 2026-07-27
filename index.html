@@ -1,0 +1,1668 @@
+<!doctype html>
+<!--
+  USC APARTMENTS — 25 S. OAK KNOLL AVE, PASADENA
+  Premier Construction · CM-at-Risk / Cost-Plus GMP · RED 547 term project
+
+  PROTOTYPE. Narrative body copy is placeholder (marked "PLACEHOLDER" in comments).
+  Numeric / schedule / budget labels are real figures pulled from the team's
+  addendum notes, gmp-cap-math.md and schedule-third-pass.md.
+
+  Interface artifact: the CPM baseline schedule sheet.
+  Critical = red, float = amber, milestones = diamonds, counter = work days.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14100e">
+  <meta name="description" content="Student coursework. A scroll-driven presentation of a fictional CM-at-Risk bid for RED 547 at USC.">
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>USC Apartments — Premier Construction</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* palette sampled from the drone film: asphalt, stucco, sunset, green roof */
+      --asphalt: #14100e;
+      --asphalt-soft: #1e1714;
+      --stucco: #f2e2d1;
+      --alloy: #a8968a;
+      --amber: #e7c08b;      /* sunset sky — float / progress */
+      --signal: #c8452f;     /* critical path */
+      --roof: #7d9159;       /* standing-seam green */
+      --navy: #103860;       /* Premier Construction brand navy */
+      --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+      --data: "IBM Plex Mono", ui-monospace, monospace;
+      --gutter: clamp(20px, 4.2vw, 72px);
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --line: rgba(242, 226, 209, .16);
+      --frame-progress: 0;
+      --title-wdth: 82;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--asphalt);
+      color: var(--stucco);
+      font-family: var(--display);
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--asphalt);
+      color: var(--stucco);
+      overflow-x: clip;
+    }
+
+    body.is-loading { overflow: hidden; }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---------- loader: reads like a schedule sheet header ---------- */
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: max(24px, env(safe-area-inset-top)) var(--gutter) max(24px, env(safe-area-inset-bottom));
+      background: var(--asphalt);
+      transition: clip-path 900ms var(--ease-out), visibility 900ms;
+      clip-path: inset(0 0 0 0);
+    }
+
+    .loader.is-done { clip-path: inset(0 0 100% 0); visibility: hidden; }
+
+    .loader__mark {
+      align-self: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    .loader__number {
+      margin: 0;
+      font-size: clamp(74px, 17vw, 260px);
+      font-weight: 780;
+      font-variation-settings: "wdth" 78;
+      letter-spacing: -.075em;
+      line-height: .68;
+    }
+
+    .loader__meta, .micro {
+      font-family: var(--data);
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .loader__meta { text-align: right; color: var(--alloy); }
+
+    .loader__foot {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding-top: 22px;
+    }
+
+    .loader__track, .telemetry__track {
+      position: relative;
+      height: 3px;
+      overflow: hidden;
+      background: rgba(242, 226, 209, .16);
+    }
+
+    .loader__fill, .telemetry__fill {
+      position: absolute;
+      inset: 0;
+      background: var(--signal);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    /* ---------- header ---------- */
+
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 90;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+      min-height: 70px;
+      padding: max(16px, env(safe-area-inset-top)) var(--gutter) 12px;
+      mix-blend-mode: difference;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 400ms ease;
+    }
+
+    /* the masthead belongs to the film, not to the printed pages below it */
+    .site-header.is-parked { opacity: 0; }
+
+    .site-header__brand {
+      justify-self: start;
+      font-size: 13px;
+      font-weight: 720;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .site-header__center { color: rgba(242, 226, 209, .72); }
+    .site-header__end { justify-self: end; text-align: right; color: rgba(242, 226, 209, .72); }
+
+    /* ---------- act 1: the film ---------- */
+
+    .sequence { position: relative; height: 700vh; background: var(--asphalt); }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      background: var(--asphalt);
+      isolation: isolate;
+    }
+
+    #film-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+
+    .stage__scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(20, 16, 14, .74) 0%, rgba(20, 16, 14, .18) 36%, transparent 62%),
+        linear-gradient(0deg, rgba(20, 16, 14, .76) 0%, transparent 38%);
+      opacity: var(--scrim-opacity, .78);
+      transition: opacity 500ms ease;
+      pointer-events: none;
+    }
+
+    /* survey grid — the drawing sheet under the photograph */
+    .stage__grid {
+      position: absolute;
+      inset: 0 var(--gutter);
+      z-index: 2;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(8.333% - 1px),
+        rgba(242, 226, 209, .07) calc(8.333% - 1px),
+        rgba(242, 226, 209, .07) 8.333%
+      );
+      mask-image: linear-gradient(180deg, transparent, black 14%, black 82%, transparent);
+      opacity: .5;
+      pointer-events: none;
+    }
+
+    .mobile-aperture { display: none; }
+
+    .chapters { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+    .chapter {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-content: center;
+      column-gap: clamp(10px, 1.2vw, 20px);
+      padding: 96px var(--gutter) 116px;
+      visibility: hidden;
+    }
+
+    .chapter.is-visible { visibility: visible; }
+    .chapter__copy { position: relative; align-self: center; min-width: 0; }
+
+    .chapter__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 22px;
+      color: var(--stucco);
+    }
+
+    .chapter__eyebrow::before {
+      content: "";
+      width: 26px; height: 2px;
+      background: var(--signal);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 650ms 100ms var(--ease-out);
+    }
+
+    .chapter.is-visible .chapter__eyebrow::before { transform: scaleX(1); }
+
+    .reveal { overflow: hidden; padding-bottom: .08em; }
+    .reveal > span { display: block; transform: translateY(112%); transition: transform 760ms var(--ease-out); }
+    .reveal:nth-child(3) > span { transition-delay: 90ms; }
+    .reveal:nth-child(4) > span { transition-delay: 160ms; }
+    .chapter.is-visible .reveal > span { transform: translateY(0); }
+
+    .chapter__title {
+      margin: 0;
+      font-size: clamp(50px, 7.6vw, 122px);
+      font-weight: 760;
+      font-variation-settings: "wdth" var(--title-wdth);
+      letter-spacing: -.062em;
+      line-height: .84;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .chapter__deck {
+      max-width: 32rem;
+      margin: 26px 0 0;
+      font-size: clamp(17px, 1.5vw, 23px);
+      font-weight: 450;
+      line-height: 1.28;
+      letter-spacing: -.022em;
+      text-wrap: balance;
+    }
+
+    .chapter__fact {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: baseline;
+      margin-top: 30px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: rgba(242, 226, 209, .82);
+      max-width: 30rem;
+      overflow-wrap: anywhere;
+    }
+
+    .chapter__fact span:first-child { color: var(--amber); }
+
+    /* the film is bright at both edges; carry the type on a shadow rather
+       than a panel, and drop a localised scrim behind right-hand chapters */
+    .chapter__title,
+    .chapter__deck,
+    .chapter__fact,
+    .chapter__eyebrow { text-shadow: 0 2px 18px rgba(14, 10, 8, .55); }
+
+    .chapter--right::before,
+    .chapter--index::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 42%;
+      z-index: -1;
+      background: linear-gradient(270deg, rgba(20, 16, 14, .62), transparent 78%);
+      pointer-events: none;
+    }
+
+    .chapter--hero { align-content: end; }
+    .chapter--hero .chapter__copy { grid-column: 1 / 11; padding-bottom: 5vh; }
+    .chapter--hero .chapter__title { font-size: clamp(58px, 9.4vw, 158px); line-height: .82; }
+    .chapter--hero .chapter__deck { max-width: 27rem; }
+
+    .chapter--right .chapter__copy { grid-column: 7 / 13; }
+    .chapter--left .chapter__copy { grid-column: 1 / 6; }
+
+    .chapter--index { align-content: center; }
+    .chapter--index .chapter__copy { grid-column: 8 / 13; z-index: 2; }
+
+    .chapter__giant-index {
+      position: absolute;
+      z-index: -1;
+      left: var(--gutter);
+      top: 50%;
+      color: transparent;
+      font-size: clamp(220px, 40vw, 620px);
+      font-weight: 800;
+      font-variation-settings: "wdth" 78;
+      letter-spacing: -.09em;
+      line-height: .7;
+      -webkit-text-stroke: 1px rgba(242, 226, 209, .42);
+      transform: translateY(-48%);
+      opacity: 0;
+      transition: opacity 600ms ease, font-variation-settings 1000ms var(--ease-out);
+    }
+
+    .chapter.is-visible .chapter__giant-index { opacity: 1; font-variation-settings: "wdth" 105; }
+
+    .chapter--split { align-content: start; padding-top: 18vh; }
+    .chapter--split .chapter__copy {
+      grid-column: 1 / 13;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .chapter--split .split-end { text-align: right; }
+    .chapter--split .chapter__title { font-size: clamp(58px, 9vw, 148px); }
+    .chapter--split .chapter__deck { justify-self: end; text-align: right; }
+
+    .chapter--final { align-content: end; background: linear-gradient(0deg, rgba(20, 16, 14, .9), rgba(20, 16, 14, 0) 64%); }
+    .chapter--final .chapter__copy {
+      grid-column: 1 / 13;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 32px;
+      padding-bottom: 4vh;
+    }
+    .chapter--final .chapter__title { max-width: 11ch; }
+
+    .cta {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      min-width: min(100%, 300px);
+      min-height: 54px;
+      padding: 0 18px;
+      border: 1px solid rgba(242, 226, 209, .56);
+      background: rgba(20, 16, 14, .2);
+      color: var(--stucco);
+      font-family: var(--data);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 250ms ease, background 250ms ease, border-color 250ms ease;
+    }
+
+    .cta::after { content: "↓"; font-size: 16px; }
+    .cta:hover { background: var(--stucco); border-color: var(--stucco); color: var(--asphalt); }
+
+    /* ---------- signature device: the baseline schedule rail ---------- */
+
+    .telemetry {
+      position: absolute;
+      inset: auto var(--gutter) max(18px, env(safe-area-inset-bottom));
+      z-index: 8;
+      display: grid;
+      grid-template-columns: auto minmax(100px, 1fr) auto auto;
+      align-items: center;
+      gap: 18px;
+      pointer-events: none;
+    }
+
+    .telemetry__track { overflow: visible; }
+    .telemetry__fill { transform: scaleX(var(--frame-progress)); will-change: transform; }
+
+    /* Rose Parade moratorium — the two shutdown bands, drawn to scale on the rail */
+    .telemetry__gap {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(242, 226, 209, .34) 0 2px,
+        transparent 2px 5px
+      );
+    }
+    .telemetry__gap--1 { left: 41%; width: 6.5%; }
+    .telemetry__gap--2 { left: 78%; width: 6.5%; }
+
+    /* the two phased-turnover milestone diamonds */
+    .telemetry__ms {
+      position: absolute;
+      top: 50%;
+      width: 11px; height: 11px;
+      margin: -5.5px 0 0 -5.5px;
+      background: var(--asphalt);
+      border: 1.5px solid var(--alloy);
+      transform: rotate(45deg) scale(.86);
+      transition: background 320ms ease, border-color 320ms ease, transform 320ms var(--ease-out);
+    }
+    .telemetry__ms--m1 { left: 66%; }
+    .telemetry__ms--m2 { left: 96%; }
+    .telemetry__ms.is-hit { background: var(--amber); border-color: var(--amber); transform: rotate(45deg) scale(1.18); }
+
+    .telemetry__chapter { min-width: 15ch; }
+    .telemetry__frame { color: var(--alloy); }
+
+    .scroll-cue { display: inline-grid; grid-template-columns: auto 18px; align-items: center; gap: 9px; color: var(--stucco); }
+    .scroll-cue::after {
+      content: "";
+      width: 18px; height: 18px;
+      border-right: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      transform: rotate(45deg) translate(-3px, 3px);
+      animation: cue 1.8s ease-in-out infinite;
+    }
+    @keyframes cue {
+      0%, 100% { transform: rotate(45deg) translate(-3px, 3px); opacity: .35; }
+      50% { transform: rotate(45deg) translate(1px, 7px); opacity: 1; }
+    }
+
+    /* ---------- act 2: the explode ---------- */
+
+    .explode {
+      position: relative;
+      height: 560vh;
+      background: var(--navy);
+      --x: 0;             /* 0 = assembled, 1 = fully separated */
+    }
+
+    .explode__stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 50% 44%, #17456f 0%, #0d2b4b 52%, #081c33 100%);
+    }
+
+    .explode__grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 79px, rgba(242, 226, 209, .06) 79px 80px),
+        repeating-linear-gradient(90deg, transparent 0 79px, rgba(242, 226, 209, .06) 79px 80px);
+      mask-image: radial-gradient(70% 60% at 50% 46%, black, transparent);
+      opacity: calc(.25 + var(--x) * .55);
+      pointer-events: none;
+    }
+
+    .assembly { position: absolute; inset: 0; display: grid; place-items: center; }
+
+    .assembly__frame {
+      position: relative;
+      width: min(58vw, 104svh);
+      margin-left: auto;
+      margin-right: clamp(20px, 5vw, 96px);
+      aspect-ratio: 2200 / 1227;
+    }
+
+    /* One stratum = one construction layer. Layers 1-3 are the same cutout
+       clipped along the building's own eave, floor and grade lines, so at
+       --x:0 they reassemble into a single unbroken building. Layers 4-5 are
+       drawn: the podium deck plate and the below-grade box. */
+    .stratum {
+      position: absolute;
+      inset: 0;
+      /* --o reveals the layer, --t is its distance from final position */
+      opacity: var(--o, 0);
+      transform: translate3d(0, calc(var(--dy) * var(--t, 1) * var(--sep, 1)
+                                     + (1 - var(--o, 0)) * 7svh), 0);
+      will-change: transform, opacity;
+    }
+
+    .stratum__art {
+      position: absolute;
+      inset: 0;
+      background-image: url("explode/building.webp");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 20px 30px rgba(4, 14, 26, .5));
+    }
+
+    .art--roof { clip-path: polygon(0% 0%, 100% 0%, 100% 25.3%, 88% 27.6%, 76% 29.8%, 64% 32.1%, 52% 34.3%, 50.4% 34.6%, 48.8% 34.9%, 48% 34.8%, 36% 32.4%, 24% 30.1%, 12% 27.7%, 0% 25.4%); }
+    .art--resi { clip-path: polygon(0% 25.4%, 12% 27.7%, 24% 30.1%, 36% 32.4%, 48% 34.8%, 48.8% 34.9%, 50.4% 34.6%, 52% 34.3%, 64% 32.1%, 76% 29.8%, 88% 27.6%, 100% 25.3%, 100% 44.2%, 88% 50.8%, 76% 57.4%, 64% 64%, 52% 70.5%, 50.4% 71.4%, 48.8% 70.6%, 48% 70.1%, 36% 62.4%, 24% 54.7%, 12% 47%, 0% 39.3%); }
+    .art--ground { clip-path: polygon(0% 39.3%, 12% 47%, 24% 54.7%, 36% 62.4%, 48% 70.1%, 48.8% 70.6%, 50.4% 71.4%, 52% 70.5%, 64% 64%, 76% 57.4%, 88% 50.8%, 100% 44.2%, 100% 52.3%, 88% 60.8%, 76% 69.2%, 64% 77.6%, 52% 86.1%, 50.4% 87.2%, 48.8% 85.9%, 48% 85.2%, 36% 75.2%, 24% 65.2%, 12% 55.2%, 0% 45.2%); }
+
+    /* drawn strata — the footprint diamond, in the same perspective */
+    .plate { position: absolute; inset: 0; }
+
+    .plate--deck-top {
+      background: linear-gradient(150deg, #cbc6bd, #8f8880 62%, #6f6961);
+      clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 50.5% 34.5%);
+    }
+
+    .plate--deck-edge {
+      background: linear-gradient(180deg, #6f6961, #4a453f);
+      clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 86.5% 64.8%, 50.4% 90.2%, 14.5% 60.7%);
+    }
+
+    .plate--found-top {
+      background: linear-gradient(150deg, #a3abb5, #767f8a 58%, #59616b);
+      clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 50.5% 34.5%);
+    }
+
+    .plate--found-edge {
+      background: linear-gradient(180deg, #454d57, #2a3038);
+      clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 86.5% 69.3%, 50.4% 94.7%, 14.5% 65.2%);
+    }
+
+    /* leader lines between separated strata */
+    .leader {
+      position: absolute;
+      left: 50.8%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(231, 192, 139, .75), transparent);
+      opacity: calc(var(--x) * .9);
+      pointer-events: none;
+    }
+
+    /* the build log — chronological, fills in as each layer seats */
+    .explode__log {
+      position: absolute;
+      left: var(--gutter);
+      top: 50%;
+      z-index: 6;
+      width: min(25rem, 30vw);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      transform: translateY(-50%);
+      display: grid;
+      gap: clamp(14px, 2vh, 26px);
+      pointer-events: none;
+    }
+
+    .lyr-label {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: start;
+      opacity: .3;
+      transition: opacity 420ms ease;
+    }
+
+    .lyr-label.is-on { opacity: 1; }
+
+    .lyr-label__id {
+      font-family: var(--data);
+      font-size: 11px;
+      letter-spacing: .1em;
+      line-height: 1.45;
+      color: rgba(242, 226, 209, .5);
+      transition: color 420ms ease;
+    }
+
+    .lyr-label.is-on .lyr-label__id { color: var(--amber); }
+
+    .lyr-label__body {
+      border-left: 1px solid rgba(242, 226, 209, .2);
+      padding-left: 16px;
+      transition: border-color 420ms ease;
+    }
+
+    .lyr-label.is-on .lyr-label__body { border-left-color: var(--amber); }
+
+    .lyr-label__name {
+      margin: 0;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 740;
+      font-variation-settings: "wdth" 88;
+      letter-spacing: -.032em;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .lyr-label__meta {
+      margin: 7px 0 0;
+      font-family: var(--data);
+      font-size: 10px;
+      letter-spacing: .06em;
+      line-height: 1.6;
+      text-transform: uppercase;
+      color: rgba(242, 226, 209, .68);
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 520ms var(--ease-out), opacity 420ms ease;
+    }
+
+    /* only the layer being placed carries its detail line */
+    .lyr-label.is-active .lyr-label__meta { max-height: 6em; opacity: 1; }
+
+    .explode__head {
+      position: absolute;
+      inset: auto var(--gutter) max(30px, env(safe-area-inset-bottom));
+      z-index: 6;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      pointer-events: none;
+    }
+
+    .explode__title {
+      margin: 0;
+      max-width: 15ch;
+      font-size: clamp(26px, 3.2vw, 46px);
+      font-weight: 780;
+      font-variation-settings: "wdth" 84;
+      letter-spacing: -.05em;
+      line-height: .94;
+      text-transform: uppercase;
+      opacity: calc(1 - var(--x) * 1.9);
+      transition: opacity 200ms linear;
+    }
+
+    .explode__counter {
+      justify-self: end;
+      text-align: right;
+      margin: 0;
+      font-family: var(--data);
+      font-size: 10px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: rgba(242, 226, 209, .74);
+    }
+
+    .explode__counter b {
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(38px, 5.4vw, 82px);
+      font-weight: 790;
+      font-variation-settings: "wdth" 80;
+      letter-spacing: -.06em;
+      line-height: .84;
+      color: var(--stucco);
+    }
+
+    /* ---------- editorial ---------- */
+
+    .editorial {
+      position: relative;
+      z-index: 10;
+      padding: clamp(100px, 13vw, 190px) var(--gutter);
+      background: var(--stucco);
+      color: var(--asphalt);
+    }
+
+    .disclaimer {
+      margin: 0 0 clamp(40px, 5vw, 72px);
+      padding: 12px 0 12px 16px;
+      border-left: 3px solid var(--signal);
+      font-family: var(--data);
+      font-size: 11px;
+      line-height: 1.7;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: rgba(20, 16, 14, .74);
+      max-width: 62ch;
+    }
+
+    .editorial__head {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-items: end;
+      gap: 40px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(20, 16, 14, .26);
+    }
+
+    .editorial__title {
+      max-width: 12ch;
+      margin: 0;
+      font-size: clamp(50px, 8.4vw, 132px);
+      font-weight: 790;
+      font-variation-settings: "wdth" 86;
+      letter-spacing: -.07em;
+      line-height: .84;
+      text-transform: uppercase;
+    }
+
+    .editorial__aside {
+      justify-self: end;
+      max-width: 30rem;
+      margin: 0;
+      font-size: clamp(16px, 1.4vw, 21px);
+      line-height: 1.4;
+      letter-spacing: -.02em;
+    }
+
+    .ledger {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: clamp(44px, 6vw, 82px);
+      background: rgba(20, 16, 14, .2);
+      border: 1px solid rgba(20, 16, 14, .2);
+    }
+
+    .ledger div { background: var(--stucco); padding: 22px 20px 26px; }
+
+    .ledger dt {
+      font-family: var(--data);
+      font-size: 10px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: rgba(20, 16, 14, .6);
+    }
+
+    .ledger dd {
+      margin: 12px 0 0;
+      font-size: clamp(28px, 3.4vw, 46px);
+      font-weight: 760;
+      font-variation-settings: "wdth" 82;
+      letter-spacing: -.05em;
+      line-height: .92;
+    }
+
+    .ledger dd small {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--data);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: rgba(20, 16, 14, .6);
+    }
+
+    .contact-sheet {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: clamp(10px, 1.2vw, 20px);
+      margin-top: clamp(48px, 7vw, 104px);
+    }
+
+    .shot { position: relative; align-self: start; margin: 0; overflow: hidden; background: var(--asphalt-soft); }
+    .shot--lead { grid-column: 1 / 9; }
+    .shot--top { grid-column: 9 / 13; align-self: start; margin-top: 10vw; }
+    .shot--low { grid-column: 3 / 7; margin-top: 2vw; }
+    .shot--end { grid-column: 7 / 13; margin-top: 8vw; }
+
+    .shot img {
+      display: block;
+      width: 100%; height: auto;
+      filter: saturate(.85) contrast(1.03);
+      transition: transform 900ms var(--ease-out), filter 500ms ease;
+    }
+
+    .shot:hover img { transform: scale(1.018); filter: saturate(1); }
+
+    .shot figcaption {
+      position: absolute;
+      inset: auto 0 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(20, 16, 14, .8);
+      color: var(--stucco);
+    }
+
+    .editorial__note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: clamp(80px, 12vw, 170px);
+      padding-top: 24px;
+      border-top: 1px solid rgba(20, 16, 14, .26);
+    }
+
+    .editorial__note strong {
+      max-width: 12ch;
+      font-size: clamp(32px, 4.4vw, 66px);
+      font-weight: 730;
+      font-variation-settings: "wdth" 90;
+      letter-spacing: -.05em;
+      line-height: .94;
+      text-transform: uppercase;
+    }
+
+    .editorial__note p { justify-self: end; max-width: 34rem; margin: 0; font-size: 17px; line-height: 1.55; }
+
+    .site-footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      padding: 44px var(--gutter) max(44px, env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(242, 226, 209, .14);
+      background: var(--asphalt);
+      color: var(--alloy);
+    }
+
+    .site-footer p { margin: 0; max-width: 50rem; }
+    .site-footer a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+
+    /* ---------- mobile ---------- */
+
+    @media (max-width: 780px) {
+      :root { --gutter: 20px; }
+
+      .site-header { grid-template-columns: 1fr auto; min-height: 58px; }
+      .site-header__center { display: none; }
+      .sequence { height: 600vh; }
+      .explode { height: 520vh; }
+
+      .stage__scrim {
+        background:
+          linear-gradient(180deg, rgba(20, 16, 14, .5), transparent 22%),
+          linear-gradient(0deg, rgba(20, 16, 14, .9), transparent 32%);
+      }
+
+      .stage__grid { opacity: .3; }
+
+      .mobile-aperture {
+        position: absolute;
+        z-index: 3;
+        top: calc(42% - 28.125vw);
+        left: 0;
+        display: block;
+        width: 100%;
+        height: 56.25vw;
+        border-top: 1px solid rgba(242, 226, 209, .22);
+        border-bottom: 1px solid rgba(242, 226, 209, .22);
+        pointer-events: none;
+      }
+
+      .chapter {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        align-content: end;
+        padding: 76px var(--gutter) 104px;
+      }
+
+      .chapter__copy,
+      .chapter--hero .chapter__copy,
+      .chapter--right .chapter__copy,
+      .chapter--left .chapter__copy,
+      .chapter--index .chapter__copy,
+      .chapter--final .chapter__copy { grid-column: 1 / 7; }
+
+      .chapter__eyebrow { margin-bottom: 14px; }
+      .chapter__title { font-size: clamp(40px, 12vw, 66px); line-height: .88; }
+      .chapter__deck { max-width: 24rem; margin-top: 14px; font-size: 16px; }
+      .chapter__fact { margin-top: 16px; }
+
+      .chapter--hero { align-content: end; }
+      .chapter--hero .chapter__copy { padding-bottom: 2vh; }
+      .chapter--hero .chapter__title { font-size: clamp(46px, 14vw, 80px); }
+      .chapter--hero .chapter__deck { max-width: 19rem; }
+
+      .chapter--split { align-content: end; padding-top: 76px; }
+      .chapter--split .chapter__copy { display: block; }
+      .chapter--split .split-end { text-align: left; }
+      .chapter--split .chapter__deck { text-align: left; justify-self: start; }
+
+      .chapter__giant-index { left: auto; right: -5vw; top: 12vh; font-size: 58vw; transform: none; }
+
+      .chapter--final .chapter__copy { display: block; }
+      .chapter--final .chapter__title { max-width: 9ch; }
+      .chapter--final .cta { margin-top: 22px; }
+
+      .telemetry { grid-template-columns: auto 1fr auto; gap: 12px; }
+      .telemetry__chapter { min-width: 10ch; }
+      .scroll-cue { display: none; }
+
+      .loader__mark { display: block; }
+      .loader__number { font-size: 34vw; }
+      .loader__meta { margin-top: 22px; text-align: left; }
+
+      /* mobile explode: the assembly sits high, and only the layer you have
+         just reached is captioned, pinned to the bottom of the stage */
+      .explode { --sep: .62; }
+      .assembly { align-items: start; padding-top: 9svh; }
+      .assembly__frame { width: 112vw; margin: 0 auto; }
+
+      /* mobile: assembly on top, log pinned under it as a compact checklist */
+      .assembly { align-items: start; padding-top: 6svh; }
+      .explode__log {
+        top: auto;
+        bottom: calc(max(30px, env(safe-area-inset-bottom)) + 84px);
+        left: var(--gutter);
+        right: var(--gutter);
+        width: auto;
+        transform: none;
+        gap: 9px;
+      }
+      .lyr-label__name { font-size: 14px; }
+      .lyr-label__body { padding-left: 12px; }
+      .lyr-label__meta { display: none; }
+
+      .explode__head { grid-template-columns: 1fr; gap: 10px; }
+      .explode__counter { justify-self: start; text-align: left; }
+      .explode__counter b { font-size: 34px; }
+
+      .editorial { padding-top: 100px; padding-bottom: 100px; }
+      .editorial__head { grid-template-columns: 1fr; }
+      .editorial__title { font-size: 15vw; }
+      .editorial__aside { justify-self: start; }
+      .ledger { grid-template-columns: 1fr 1fr; }
+      .contact-sheet { grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      .shot--lead { grid-column: 1 / 7; }
+      .shot--top { grid-column: 3 / 7; margin-top: 12vw; }
+      .shot--low { grid-column: 1 / 5; margin-top: 0; }
+      .shot--end { grid-column: 1 / 7; margin-top: 12vw; }
+      .editorial__note { grid-template-columns: 1fr; gap: 32px; }
+      .editorial__note p { justify-self: start; }
+      .site-footer { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .sequence { height: 100svh; }
+      .chapter:not(.chapter--hero) { display: none; }
+      .chapter--hero { visibility: visible; }
+      .chapter--hero .reveal > span { transform: translateY(0); }
+      .chapter--hero .chapter__eyebrow::before { transform: scaleX(1); }
+      .telemetry { display: none; }
+      /* reduced motion gets the fully staged diagram — all five layers legible
+         at once, which is more informative than a static finished building */
+      .explode { height: 100svh; --x: 1; }
+      .stratum { --t: 1; --o: 1; }
+      .lyr-label { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="is-loading">
+  <div class="loader" id="loader" aria-label="Loading the project film">
+    <div class="loader__mark">
+      <p class="loader__number" aria-hidden="true">387</p>
+      <div class="loader__meta">USC Apartments<br>25 S. Oak Knoll Ave<br>Baseline CPM · 387 work days</div>
+    </div>
+    <div class="loader__foot">
+      <span class="micro" id="loader-label">Loading site film</span>
+      <div class="loader__track" aria-hidden="true"><span class="loader__fill" id="loader-fill"></span></div>
+      <span class="micro" id="loader-count">000%</span>
+    </div>
+  </div>
+
+  <header class="site-header" aria-label="Project information">
+    <div class="site-header__brand">Premier Construction</div>
+    <div class="site-header__center micro">CM at Risk · Cost-Plus GMP</div>
+    <div class="site-header__end micro">Pasadena, CA<br>102,024 NRSF</div>
+  </header>
+
+  <main>
+    <!-- ============ ACT 1 — THE FILM ============ -->
+    <section class="sequence" id="sequence" aria-label="Scroll-controlled aerial film of the project site">
+      <div class="stage" id="stage">
+        <canvas id="film-canvas" role="img" aria-label="Aerial view over Colorado Boulevard and South Oak Knoll Avenue in Pasadena, orbiting to face the completed five-story mixed-use building."></canvas>
+        <div class="stage__scrim" aria-hidden="true"></div>
+        <div class="stage__grid" aria-hidden="true"></div>
+        <div class="mobile-aperture" aria-hidden="true"></div>
+
+        <div class="chapters" aria-live="off">
+          <!-- PLACEHOLDER COPY. Numbers are real. -->
+          <article class="chapter chapter--hero" data-center="0.05" data-window="0.085" data-label="The corner">
+            <div class="chapter__copy">
+              <p class="chapter__eyebrow micro">Site 01 / 25 S. Oak Knoll Avenue</p>
+              <h1 class="chapter__title reveal"><span>Colorado<br>&amp; Oak Knoll</span></h1>
+              <p class="chapter__deck reveal"><span>Placeholder. One line about the corner and why this block is the hardest one in Pasadena to build on.</span></p>
+            </div>
+          </article>
+
+          <article class="chapter chapter--right" data-center="0.22" data-window="0.068" data-label="The context">
+            <div class="chapter__copy">
+              <p class="chapter__eyebrow micro">Context / Old Pasadena</p>
+              <h2 class="chapter__title reveal"><span>A live<br>block</span></h2>
+              <p class="chapter__deck reveal"><span>Placeholder. Retail stays open, the sidewalk stays open, Colorado stays open.</span></p>
+              <div class="chapter__fact micro"><span>01</span><span>Construction hours 7am–7pm · no crossing of Colorado Blvd where avoidable</span></div>
+            </div>
+          </article>
+
+          <article class="chapter chapter--split" data-center="0.40" data-window="0.062" data-label="The moratorium">
+            <div class="chapter__copy">
+              <div>
+                <p class="chapter__eyebrow micro">Constraint / Rose Parade</p>
+                <h2 class="chapter__title reveal"><span>Four weeks</span></h2>
+              </div>
+              <div class="split-end">
+                <h2 class="chapter__title reveal"><span>Twice</span></h2>
+                <p class="chapter__deck reveal"><span>Mid-December to the second week of January. It lands on this job in two consecutive years, and the baseline carries both as full shutdowns.</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="chapter chapter--index" data-center="0.58" data-window="0.066" data-label="The program">
+            <div class="chapter__giant-index" aria-hidden="true">120</div>
+            <div class="chapter__copy">
+              <p class="chapter__eyebrow micro">Program / Five stories</p>
+              <h2 class="chapter__title reveal"><span>120 homes<br>over a street</span></h2>
+              <p class="chapter__deck reveal"><span>Placeholder. Residential over ground-floor retail and office, cold shell, on structured parking.</span></p>
+              <div class="chapter__fact micro"><span>02</span><span>102,024 NRSF · retail and office delivered cold shell · LEED Gold</span></div>
+            </div>
+          </article>
+
+          <article class="chapter chapter--left" data-center="0.76" data-window="0.066" data-label="The number">
+            <div class="chapter__copy">
+              <p class="chapter__eyebrow micro">Price / Guaranteed maximum</p>
+              <h2 class="chapter__title reveal"><span>$415.50<br>per NRSF</span></h2>
+              <p class="chapter__deck reveal"><span>Placeholder. Under the owner's cap without value-engineering the building down to it.</span></p>
+              <div class="chapter__fact micro"><span>03</span><span>$42,391,067 GMP · $969K under the $425/NRSF ceiling</span></div>
+            </div>
+          </article>
+
+          <article class="chapter chapter--final" data-center="0.94" data-window="0.07" data-label="Sequence">
+            <div class="chapter__copy">
+              <div>
+                <p class="chapter__eyebrow micro">Four lifts, one order</p>
+                <h2 class="chapter__title reveal"><span>Now watch<br>it go up</span></h2>
+              </div>
+              <a class="cta" href="#assembly-title">Open the sequence</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="telemetry" aria-hidden="true">
+          <span class="telemetry__chapter micro" id="telemetry-chapter">The corner</span>
+          <div class="telemetry__track">
+            <span class="telemetry__fill"></span>
+            <span class="telemetry__gap telemetry__gap--1"></span>
+            <span class="telemetry__gap telemetry__gap--2"></span>
+            <span class="telemetry__ms telemetry__ms--m1" id="ms-1"></span>
+            <span class="telemetry__ms telemetry__ms--m2" id="ms-2"></span>
+          </div>
+          <span class="telemetry__frame micro" id="telemetry-frame">WD 0001 / 0387</span>
+          <span class="scroll-cue micro">Scroll to drive</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ACT 2 — THE EXPLODE ============ -->
+    <section class="explode" id="explode" aria-labelledby="assembly-title">
+      <div class="explode__stage">
+        <div class="explode__grid" aria-hidden="true"></div>
+
+        <div class="assembly">
+          <div class="assembly__frame">
+            <span class="leader" style="top:26%;height:14%" aria-hidden="true"></span>
+            <span class="leader" style="top:46%;height:14%" aria-hidden="true"></span>
+            <span class="leader" style="top:66%;height:14%" aria-hidden="true"></span>
+            <span class="leader" style="top:84%;height:14%" aria-hidden="true"></span>
+
+            <!-- Layers follow the CPM baseline WBS (04-Schedule/schedule-activities.csv).
+                 Roof framing is not a separate lift: row 55 is "Wood Framing L5 + Roof
+                 Framing", so it travels with the framing stratum. -->
+            <div class="stratum" style="--dy:22svh" data-reveal="0.03">
+              <div class="plate plate--found-edge"></div>
+              <div class="plate plate--found-top" role="img" aria-label="Early works and substructure"></div>
+            </div>
+
+            <div class="stratum" style="--dy:12svh" data-reveal="0.17">
+              <div class="plate plate--deck-edge"></div>
+              <div class="plate plate--deck-top" role="img" aria-label="Subterranean parking and podium transfer deck"></div>
+            </div>
+
+            <div class="stratum" style="--dy:3svh" data-reveal="0.31">
+              <div class="stratum__art art--ground" role="img" aria-label="Ground floor retail and office cold shell"></div>
+            </div>
+
+            <div class="stratum" style="--dy:-18svh" data-reveal="0.45">
+              <div class="stratum__art art--resi" role="img" aria-label="Wood framing levels two to five"></div>
+              <div class="stratum__art art--roof" role="img" aria-label="Roof framing"></div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="explode__log" aria-label="Construction sequence">
+          <li class="lyr-label" data-at="0.03">
+            <span class="lyr-label__id">01</span>
+            <div class="lyr-label__body">
+              <h3 class="lyr-label__name">Early works &amp; substructure</h3>
+              <p class="lyr-label__meta">Demolition 25 wd · excavation + shoring, 1.5 levels below grade 45 wd<br>Foundations / mat slab / grade beams 40 wd — mat slab closes Wed 12/8/27, two working days before the Rose Parade shutdown</p>
+            </div>
+          </li>
+          <li class="lyr-label" data-at="0.17">
+            <span class="lyr-label__id">02</span>
+            <div class="lyr-label__body">
+              <h3 class="lyr-label__name">Subterranean parking &amp; podium deck</h3>
+              <p class="lyr-label__meta">P-2 / P-1 cast-in-place concrete 60 wd<br>Podium transfer deck at 2nd floor, Type I — 30 wd</p>
+            </div>
+          </li>
+          <li class="lyr-label" data-at="0.31">
+            <span class="lyr-label__id">03</span>
+            <div class="lyr-label__body">
+              <h3 class="lyr-label__name">Ground floor · retail + office</h3>
+              <p class="lyr-label__meta">Cold / dark shell to the tenants — 40 wd (Addendum Q9 / Q14)<br>Runs in parallel with the framing above, not before it · parking fit-out 40 wd alongside</p>
+            </div>
+          </li>
+          <li class="lyr-label" data-at="0.45">
+            <span class="lyr-label__id">04</span>
+            <div class="lyr-label__body">
+              <h3 class="lyr-label__name">Wood framing L2–L5 + roof</h3>
+              <p class="lyr-label__meta">L2, L3, L4 at 25 wd each · L5 + roof framing 30 wd<br>Roof framing is carried with L5, not lifted separately · envelope dry-in follows per floor</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="explode__head">
+          <h2 class="explode__title" id="assembly-title">Bottom up, in four moves</h2>
+          <p class="explode__counter"><b id="explode-count">00</b>of 04 placed &middot; scroll to build</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EDITORIAL ============ -->
+    <section class="editorial" aria-labelledby="ledger-title">
+      <p class="disclaimer">Academic exercise · RED 547, USC — a fictional bid prepared by students.
+        Not a Premier Construction document, and not an offer to perform work.</p>
+
+      <div class="editorial__head">
+        <h2 class="editorial__title" id="ledger-title">Two dates.<br>One number.</h2>
+        <p class="editorial__aside">Placeholder. One paragraph on why phased turnover is worth more to the owner than a single completion date.</p>
+      </div>
+
+      <dl class="ledger">
+        <div>
+          <dt>Guaranteed maximum price</dt>
+          <dd>$42.39M<small>$415.50 / NRSF · $969K under cap</small></dd>
+        </div>
+        <div>
+          <dt>Phase 1 · partial TCO</dt>
+          <dd>11.13.28<small>328 work days · 21 wd under the 17-month cap</small></dd>
+        </div>
+        <div>
+          <dt>Phase 2 · full CoO</dt>
+          <dd>03.02.29<small>387 work days · 8 wd under the 20-month cap</small></dd>
+        </div>
+        <div>
+          <dt>Declared allowance</dt>
+          <dd>15 wd<small>Weather and holiday, carried inside both milestones</small></dd>
+        </div>
+      </dl>
+
+      <div class="contact-sheet">
+        <figure class="shot shot--lead">
+          <img src="frames/desktop/frame-0006.webp" alt="Aerial view north along South Oak Knoll Avenue at the start of the film" loading="lazy">
+          <figcaption class="micro"><span>Approach</span><span>WD 0006</span></figcaption>
+        </figure>
+        <figure class="shot shot--top">
+          <img src="frames/desktop/frame-0040.webp" alt="The block seen across Colorado Boulevard" loading="lazy">
+          <figcaption class="micro"><span>The block</span><span>WD 0140</span></figcaption>
+        </figure>
+        <figure class="shot shot--low">
+          <img src="frames/desktop/frame-0074.webp" alt="Three-quarter view of the building mass" loading="lazy">
+          <figcaption class="micro"><span>Massing</span><span>WD 0261</span></figcaption>
+        </figure>
+        <figure class="shot shot--end">
+          <img src="frames/desktop/frame-0110.webp" alt="The completed building at the corner, facing the camera" loading="lazy">
+          <figcaption class="micro"><span>Turnover</span><span>WD 0387</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="editorial__note">
+        <strong>Built in Pasadena, by a Pasadena contractor.</strong>
+        <p>Placeholder. Close with the single strongest reason the owner should pick this team, then one link into the written proposal.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer micro">
+    <p>USC Apartments · 25 S. Oak Knoll Avenue, Pasadena, CA. Student coursework for RED 547, USC. The firm, its history, the pricing and the schedule shown here are fictional and prepared for a classroom exercise. Not affiliated with, endorsed by, or produced by any real company of the same name.</p>
+    <a href="#assembly-title">Back to the sequence ↑</a>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const FRAME_COUNT = 110;
+      const WORK_DAYS = 387;          // baseline CPM total, Phase 2 CoO
+      const FRAME_PAD = 4;
+      const LERP_FACTOR = 0.115;
+      const DWELL_WIDTH = 0.04;
+      const DWELL_PEAK = 2.7;
+      const LUT_SIZE = 2400;
+      const MOBILE_QUERY = "(max-width: 780px)";
+      const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+      const DWELL_CENTERS = [0.05, 0.22, 0.40, 0.58, 0.76, 0.94];
+      const MILESTONES = [
+        { el: null, id: "ms-1", at: 0.66 },   // Phase 1 partial TCO
+        { el: null, id: "ms-2", at: 0.96 }    // Phase 2 full CoO
+      ];
+
+      const sequence = document.getElementById("sequence");
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("film-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+      const loader = document.getElementById("loader");
+      const loaderFill = document.getElementById("loader-fill");
+      const loaderCount = document.getElementById("loader-count");
+      const loaderLabel = document.getElementById("loader-label");
+      const telemetryChapter = document.getElementById("telemetry-chapter");
+      const telemetryFrame = document.getElementById("telemetry-frame");
+      const chapters = Array.from(document.querySelectorAll(".chapter"));
+      const explode = document.getElementById("explode");
+      const explodeCount = document.getElementById("explode-count");
+      const siteHeader = document.querySelector(".site-header");
+      const layerLabels = Array.from(document.querySelectorAll(".lyr-label"));
+      // phase 1: pieces arrive one at a time. phase 2: they all seat.
+      const REVEAL_FADE = 0.06;
+      const CONVERGE_START = 0.66;
+      const CONVERGE_STEP = 0.036;
+      const CONVERGE_SPAN = 0.17;
+      const strata = Array.from(document.querySelectorAll(".stratum")).map((el) => ({
+        el,
+        reveal: Number(el.dataset.reveal),
+        last: -1,
+        lastO: -1
+      }));
+      const reducedMotion = window.matchMedia(REDUCED_QUERY).matches;
+      const mobileMedia = window.matchMedia(MOBILE_QUERY);
+      const frameStores = {
+        desktop: createFrameStore("frames/desktop"),
+        mobile: createFrameStore("frames/mobile")
+      };
+      const chapterVisibility = new WeakMap();
+      const labelState = new WeakMap();
+
+      let useMobileFrames = mobileMedia.matches;
+      let activeStore = useMobileFrames ? frameStores.mobile : frameStores.desktop;
+      let currentFrame = 0;
+      let targetFrame = 0;
+      let lastDrawn = -1;
+      let pageVisible = true;
+      let rafId = 0;
+      let sequenceTop = 0;
+      let sequenceDistance = 1;
+      let explodeTop = 0;
+      let explodeDistance = 1;
+      let lastExplodeX = -1;
+
+      MILESTONES.forEach((m) => { m.el = document.getElementById(m.id); });
+
+      function createFrameStore(directory) {
+        return {
+          directory,
+          images: new Array(FRAME_COUNT),
+          loaded: new Uint8Array(FRAME_COUNT),
+          promises: new Array(FRAME_COUNT)
+        };
+      }
+
+      function frameUrl(index, store = activeStore) {
+        return `${store.directory}/frame-${String(index + 1).padStart(FRAME_PAD, "0")}.webp`;
+      }
+
+      function setLoaderProgress(ratio) {
+        const safeRatio = Math.max(0, Math.min(1, ratio));
+        loaderFill.style.transform = `scaleX(${safeRatio})`;
+        loaderCount.textContent = `${String(Math.round(safeRatio * 100)).padStart(3, "0")}%`;
+      }
+
+      function loadFrame(index, store = activeStore, retries = 1) {
+        if (store.loaded[index]) return Promise.resolve(store.images[index]);
+        if (store.promises[index]) return store.promises[index];
+
+        store.promises[index] = new Promise((resolve) => {
+          const attempt = (remaining) => {
+            const image = new Image();
+            store.images[index] = image;
+            image.decoding = "async";
+            image.onload = () => { store.loaded[index] = 1; resolve(image); };
+            image.onerror = () => {
+              if (remaining > 0) {
+                window.setTimeout(() => attempt(remaining - 1), 140);
+              } else {
+                store.images[index] = null;
+                store.promises[index] = null;
+                resolve(null);
+              }
+            };
+            image.src = frameUrl(index, store);
+          };
+          attempt(retries);
+        });
+        return store.promises[index];
+      }
+
+      async function loadInBatches(indices, size = 8, store = activeStore) {
+        for (let start = 0; start < indices.length; start += size) {
+          const batch = indices.slice(start, start + size);
+          await Promise.all(batch.map((index) => loadFrame(index, store)));
+        }
+      }
+
+      function nearestLoaded(index, store = activeStore) {
+        if (store.loaded[index]) return index;
+        for (let distance = 1; distance < FRAME_COUNT; distance += 1) {
+          const before = index - distance;
+          const after = index + distance;
+          if (before >= 0 && store.loaded[before]) return before;
+          if (after < FRAME_COUNT && store.loaded[after]) return after;
+        }
+        return -1;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.round(stage.clientWidth * dpr);
+        const height = Math.round(stage.clientHeight * dpr);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          lastDrawn = -1;
+        }
+      }
+
+      function updateMetrics() {
+        const rect = sequence.getBoundingClientRect();
+        sequenceTop = window.scrollY + rect.top;
+        sequenceDistance = Math.max(1, rect.height - window.innerHeight);
+
+        const eRect = explode.getBoundingClientRect();
+        explodeTop = window.scrollY + eRect.top;
+        explodeDistance = Math.max(1, eRect.height - window.innerHeight);
+      }
+
+      function drawFrame(index) {
+        const resolved = nearestLoaded(Math.max(0, Math.min(FRAME_COUNT - 1, index)));
+        if (resolved < 0 || resolved === lastDrawn) return;
+        const image = activeStore.images[resolved];
+        if (!image || !image.naturalWidth) return;
+
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.fillStyle = "#14100e";
+        ctx.fillRect(0, 0, width, height);
+
+        let scale, drawWidth, drawHeight, x, y;
+
+        if (useMobileFrames) {
+          scale = width / image.naturalWidth;
+          drawWidth = width;
+          drawHeight = image.naturalHeight * scale;
+          x = 0;
+          y = height * 0.42 - drawHeight / 2;
+        } else {
+          scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+          drawWidth = image.naturalWidth * scale;
+          drawHeight = image.naturalHeight * scale;
+          x = (width - drawWidth) / 2;
+          y = (height - drawHeight) / 2;
+        }
+
+        ctx.drawImage(image, x, y, drawWidth, drawHeight);
+        lastDrawn = resolved;
+      }
+
+      const rawAtEffective = new Float64Array(LUT_SIZE + 1);
+
+      function buildDwellLut() {
+        let total = 0;
+        const density = new Float64Array(LUT_SIZE + 1);
+        for (let i = 0; i <= LUT_SIZE; i += 1) {
+          const effective = i / LUT_SIZE;
+          let value = 1;
+          for (const center of DWELL_CENTERS) {
+            const delta = (effective - center) / DWELL_WIDTH;
+            value += DWELL_PEAK * Math.exp(-0.5 * delta * delta);
+          }
+          density[i] = value;
+          if (i > 0) total += (density[i - 1] + value) * 0.5;
+          rawAtEffective[i] = total;
+        }
+        for (let i = 0; i <= LUT_SIZE; i += 1) rawAtEffective[i] /= total;
+      }
+
+      function remapProgress(raw) {
+        let low = 0;
+        let high = LUT_SIZE;
+        while (low < high) {
+          const mid = (low + high) >> 1;
+          if (rawAtEffective[mid] < raw) low = mid + 1;
+          else high = mid;
+        }
+        const index = Math.max(1, low);
+        const leftRaw = rawAtEffective[index - 1];
+        const rightRaw = rawAtEffective[index];
+        const span = rightRaw - leftRaw || 1;
+        const mix = (raw - leftRaw) / span;
+        return Math.max(0, Math.min(1, (index - 1 + mix) / LUT_SIZE));
+      }
+
+      function rawScrollProgress() {
+        return Math.max(0, Math.min(1, (window.scrollY - sequenceTop) / sequenceDistance));
+      }
+
+      function explodeProgress() {
+        return Math.max(0, Math.min(1, (window.scrollY - explodeTop) / explodeDistance));
+      }
+
+      function updateChapters(effective) {
+        let active = chapters[0];
+        let nearest = Infinity;
+        for (const chapter of chapters) {
+          const center = Number(chapter.dataset.center);
+          const windowSize = Number(chapter.dataset.window);
+          const distance = Math.abs(effective - center);
+          const visible = distance <= windowSize;
+          if (chapterVisibility.get(chapter) !== visible) {
+            chapterVisibility.set(chapter, visible);
+            chapter.classList.toggle("is-visible", visible);
+            chapter.setAttribute("aria-hidden", String(!visible));
+          }
+          if (distance < nearest) { nearest = distance; active = chapter; }
+        }
+        if (telemetryChapter.textContent !== active.dataset.label) {
+          telemetryChapter.textContent = active.dataset.label;
+        }
+      }
+
+      function updateInterface(raw, effective) {
+        document.documentElement.style.setProperty("--frame-progress", raw.toFixed(4));
+        document.documentElement.style.setProperty("--title-wdth", String(Math.round(78 + effective * 24)));
+
+        // the counter reads work days off the baseline, not frame numbers
+        const wd = Math.max(1, Math.round(effective * WORK_DAYS));
+        const label = `WD ${String(wd).padStart(4, "0")} / ${WORK_DAYS}`;
+        if (telemetryFrame.textContent !== label) telemetryFrame.textContent = label;
+
+        for (const m of MILESTONES) {
+          if (!m.el) continue;
+          const hit = raw >= m.at;
+          if (m.hit !== hit) { m.hit = hit; m.el.classList.toggle("is-hit", hit); }
+        }
+
+        const edge = Math.min(effective, 1 - effective) / 0.08;
+        stage.style.setProperty("--scrim-opacity", String(Math.min(0.82, 0.5 + edge * 0.23)));
+      }
+
+      // each layer decelerates as it seats — a crane setting a piece, not a drop
+      function easeLand(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function updateExplode() {
+        const p = explodeProgress();
+
+        // Two phases. First the kit of parts arrives one piece at a time, bottom
+        // up in construction order, so each one can be read on its own. Then they
+        // all travel in and seat, slightly staggered, into the finished building.
+        let shown = 0;
+        let maxSep = 0;
+        for (let i = 0; i < strata.length; i += 1) {
+          const s = strata[i];
+          const o = Math.max(0, Math.min(1, (p - s.reveal) / REVEAL_FADE));
+          const c0 = CONVERGE_START + i * CONVERGE_STEP;
+          const conv = Math.max(0, Math.min(1, (p - c0) / CONVERGE_SPAN));
+          const sep = 1 - easeLand(conv);
+
+          if (o > 0.5) shown += 1;
+          if (o > 0.02 && sep > maxSep) maxSep = sep;
+
+          if (Math.abs(o - s.lastO) > 0.004) {
+            s.lastO = o;
+            s.el.style.setProperty("--o", o.toFixed(4));
+          }
+          if (Math.abs(sep - s.last) > 0.002) {
+            s.last = sep;
+            s.el.style.setProperty("--t", sep.toFixed(4));
+          }
+        }
+
+        const landed = shown;
+        const x = maxSep;
+        if (Math.abs(x - lastExplodeX) > 0.002) {
+          lastExplodeX = x;
+          explode.style.setProperty("--x", x.toFixed(4));
+        }
+        let on = 0;
+        let current = null;
+        for (const label of layerLabels) {
+          const at = Number(label.dataset.at);
+          const visible = p >= at;
+          if (visible) {
+            on += 1;
+            if (!current || at > Number(current.dataset.at)) current = label;
+          }
+          if (labelState.get(label) !== visible) {
+            labelState.set(label, visible);
+            label.classList.toggle("is-on", visible);
+          }
+        }
+
+        // the row for the layer currently being set carries the detail line
+        for (const label of layerLabels) {
+          const active = label === current;
+          if (label.active !== active) {
+            label.active = active;
+            label.classList.toggle("is-active", active);
+          }
+        }
+        const countText = String(landed).padStart(2, "0");
+        if (explodeCount.textContent !== countText) explodeCount.textContent = countText;
+
+        // park the masthead once the film and the assembly are behind us
+        const parked = window.scrollY > explodeTop + explodeDistance - window.innerHeight * 0.2;
+        if (siteHeader.parked !== parked) {
+          siteHeader.parked = parked;
+          siteHeader.classList.toggle("is-parked", parked);
+        }
+      }
+
+      function dismissLoader() {
+        setLoaderProgress(1);
+        loader.classList.add("is-done");
+        document.body.classList.remove("is-loading");
+        window.setTimeout(() => loader.remove(), 1000);
+      }
+
+      function showLoadError() {
+        loaderLabel.textContent = "Frames unavailable — reload the page";
+        loaderCount.textContent = "ERROR";
+        loaderCount.style.color = "var(--signal)";
+        loader.setAttribute("aria-label", "The film frames could not be loaded. Reload the page to try again.");
+      }
+
+      function renderReducedPoster(frame) {
+        currentFrame = frame;
+        targetFrame = frame;
+        drawFrame(frame);
+        chapters.forEach((chapter, index) => {
+          const visible = index === 0;
+          chapterVisibility.set(chapter, visible);
+          chapter.classList.toggle("is-visible", visible);
+          chapter.setAttribute("aria-hidden", String(!visible));
+        });
+        layerLabels.forEach((label) => label.classList.add("is-on"));
+      }
+
+      function paintOnce(snap) {
+        const raw = rawScrollProgress();
+        const effective = remapProgress(raw);
+        targetFrame = Math.round(effective * (FRAME_COUNT - 1));
+        if (snap) currentFrame = targetFrame;
+        else currentFrame += (targetFrame - currentFrame) * LERP_FACTOR;
+        drawFrame(Math.round(currentFrame));
+        updateChapters(effective);
+        updateInterface(raw, effective);
+        updateExplode();
+      }
+
+      function tick() {
+        if (!pageVisible || reducedMotion) return;
+        paintOnce(false);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      async function init() {
+        buildDwellLut();
+        resizeCanvas();
+        updateMetrics();
+        setLoaderProgress(0.06);
+
+        if (reducedMotion) {
+          const posterFrame = FRAME_COUNT - 1;
+          const poster = await loadFrame(posterFrame);
+          if (!poster) { showLoadError(); return; }
+          renderReducedPoster(posterFrame);
+          dismissLoader();
+          return;
+        }
+
+        const critical = Array.from(new Set([
+          0,
+          ...DWELL_CENTERS.map((center) => Math.round(center * (FRAME_COUNT - 1))),
+          FRAME_COUNT - 1
+        ])).sort((a, b) => a - b);
+
+        const firstFrame = await loadFrame(0);
+        if (firstFrame) { drawFrame(0); setLoaderProgress(0.28); }
+
+        const criticalTail = critical.filter((index) => index !== 0);
+        let prepared = 0;
+        await Promise.all(criticalTail.map(async (index) => {
+          const image = await loadFrame(index);
+          prepared += 1;
+          setLoaderProgress(0.28 + 0.68 * (prepared / criticalTail.length));
+          return image;
+        }));
+
+        const readyFrame = nearestLoaded(0);
+        if (readyFrame < 0) { showLoadError(); return; }
+        drawFrame(readyFrame);
+        dismissLoader();
+        tick();
+
+        const remaining = Array.from({ length: FRAME_COUNT }, (_, index) => index)
+          .filter((index) => !critical.includes(index));
+        loadInBatches(remaining);
+      }
+
+      async function swapFrameSet(event) {
+        useMobileFrames = event.matches;
+        activeStore = useMobileFrames ? frameStores.mobile : frameStores.desktop;
+        lastDrawn = -1;
+        resizeCanvas();
+        updateMetrics();
+
+        const frame = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(currentFrame)));
+        const image = await loadFrame(frame, activeStore);
+        if (!image) return;
+        drawFrame(frame);
+
+        const byDistance = Array.from({ length: FRAME_COUNT }, (_, index) => index)
+          .sort((a, b) => Math.abs(a - frame) - Math.abs(b - frame));
+        loadInBatches(byDistance, 8, activeStore);
+      }
+
+      window.addEventListener("resize", () => { resizeCanvas(); updateMetrics(); }, { passive: true });
+
+      // the draw loop is parked while the tab is hidden; a scroll that happens
+      // in that state (restored position, background tab) still needs one paint
+      // so the canvas is never blank when the tab comes back.
+      window.addEventListener("scroll", () => {
+        if (!pageVisible && !reducedMotion) paintOnce(true);
+      }, { passive: true });
+      mobileMedia.addEventListener("change", swapFrameSet);
+      document.addEventListener("visibilitychange", () => {
+        pageVisible = !document.hidden;
+        if (pageVisible && !reducedMotion) { cancelAnimationFrame(rafId); tick(); }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
