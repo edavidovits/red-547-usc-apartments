@@ -521,7 +521,10 @@
     .art--ground { clip-path: polygon(0% 39.3%, 12% 47%, 24% 54.7%, 36% 62.4%, 48% 70.1%, 48.8% 70.6%, 50.4% 71.4%, 52% 70.5%, 64% 64%, 76% 57.4%, 88% 50.8%, 100% 44.2%, 100% 52.3%, 88% 60.8%, 76% 69.2%, 64% 77.6%, 52% 86.1%, 50.4% 87.2%, 48.8% 85.9%, 48% 85.2%, 36% 75.2%, 24% 65.2%, 12% 55.2%, 0% 45.2%); }
 
     /* drawn strata — the footprint diamond, in the same perspective */
-    .plate { position: absolute; inset: 0; }
+    /* --t is the stratum's separation: 1 while staged, 0 once seated. The
+       substructure is only ever visible in flight; inside the finished
+       building it is buried, so it fades out completely as it lands. */
+    .plate { position: absolute; inset: 0; opacity: var(--t, 1); }
 
     .plate--podium-edge {
       background: linear-gradient(180deg, #7a746c, #56514b);
