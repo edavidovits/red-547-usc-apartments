@@ -526,11 +526,6 @@
        building it is buried, so it fades out completely as it lands. */
     .plate { position: absolute; inset: 0; opacity: var(--t, 1); }
 
-    .plate--podium-edge {
-      background: linear-gradient(180deg, #7a746c, #56514b);
-      clip-path: polygon(12.5% 47.5%, 50.8% 71.4%, 88.9% 51%, 88.9% 54.5%, 50.8% 74.9%, 12.5% 51%);
-    }
-
     .plate--deck-top {
       background: linear-gradient(150deg, #cbc6bd, #8f8880 62%, #6f6961);
       clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 50.5% 34.5%);
@@ -1101,12 +1096,13 @@
               <div class="plate plate--deck-top" role="img" aria-label="Subterranean parking, one and a half levels below grade"></div>
             </div>
 
-            <!-- The ground floor and the transfer deck are one lift: the deck is the
-                 2nd-floor slab sitting on top of the ground level, so it cannot be
-                 set before the floor beneath it exists. -->
+            <!-- The ground floor and the transfer deck are one lift. The deck is the
+                 2nd-floor slab sitting on top of this floor, so it cannot be set
+                 before it. Not drawn: at this camera angle a slab edge along the
+                 top of the facade band reads as a stray line, not as structure.
+                 It is carried in the log copy instead. -->
             <div class="stratum" style="--dy:2svh" data-reveal="0.31">
               <div class="stratum__art art--ground" role="img" aria-label="Ground floor retail and office cold shell"></div>
-              <div class="plate plate--podium-edge" role="img" aria-label="Podium transfer deck at the second floor"></div>
             </div>
 
             <div class="stratum" style="--dy:-9svh" data-reveal="0.45">
