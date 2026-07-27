@@ -523,6 +523,11 @@
     /* drawn strata — the footprint diamond, in the same perspective */
     .plate { position: absolute; inset: 0; }
 
+    .plate--podium-edge {
+      background: linear-gradient(180deg, #7a746c, #56514b);
+      clip-path: polygon(12.5% 47.5%, 50.8% 71.4%, 88.9% 51%, 88.9% 54.5%, 50.8% 74.9%, 12.5% 51%);
+    }
+
     .plate--deck-top {
       background: linear-gradient(150deg, #cbc6bd, #8f8880 62%, #6f6961);
       clip-path: polygon(14.5% 57.7%, 50.4% 87.2%, 86.5% 61.8%, 50.5% 34.5%);
@@ -1085,16 +1090,20 @@
                  Framing", so it travels with the framing stratum. -->
             <div class="stratum" style="--dy:22svh" data-reveal="0.03">
               <div class="plate plate--found-edge"></div>
-              <div class="plate plate--found-top" role="img" aria-label="Early works and substructure"></div>
+              <div class="plate plate--found-top" role="img" aria-label="Mat slab and foundations"></div>
             </div>
 
             <div class="stratum" style="--dy:12svh" data-reveal="0.17">
               <div class="plate plate--deck-edge"></div>
-              <div class="plate plate--deck-top" role="img" aria-label="Subterranean parking and podium transfer deck"></div>
+              <div class="plate plate--deck-top" role="img" aria-label="Subterranean parking, one and a half levels below grade"></div>
             </div>
 
+            <!-- The ground floor and the transfer deck are one lift: the deck is the
+                 2nd-floor slab sitting on top of the ground level, so it cannot be
+                 set before the floor beneath it exists. -->
             <div class="stratum" style="--dy:2svh" data-reveal="0.31">
               <div class="stratum__art art--ground" role="img" aria-label="Ground floor retail and office cold shell"></div>
+              <div class="plate plate--podium-edge" role="img" aria-label="Podium transfer deck at the second floor"></div>
             </div>
 
             <div class="stratum" style="--dy:-9svh" data-reveal="0.45">
@@ -1115,15 +1124,15 @@
           <li class="lyr-label" data-at="0.17">
             <span class="lyr-label__id">02</span>
             <div class="lyr-label__body">
-              <h3 class="lyr-label__name">Subterranean parking &amp; podium deck</h3>
-              <p class="lyr-label__meta">P-2 / P-1 cast-in-place concrete 60 wd<br>Podium transfer deck at 2nd floor, Type I — 30 wd</p>
+              <h3 class="lyr-label__name">Subterranean parking · P-2 / P-1</h3>
+              <p class="lyr-label__meta">Cast-in-place concrete, 1.5 levels below grade — 60 wd<br>Excavation and shoring 45 wd precede it</p>
             </div>
           </li>
           <li class="lyr-label" data-at="0.31">
             <span class="lyr-label__id">03</span>
             <div class="lyr-label__body">
-              <h3 class="lyr-label__name">Ground floor · retail + office</h3>
-              <p class="lyr-label__meta">Cold / dark shell to the tenants — 40 wd (Addendum Q9 / Q14)<br>Runs in parallel with the framing above, not before it · parking fit-out 40 wd alongside</p>
+              <h3 class="lyr-label__name">Ground floor + podium transfer deck</h3>
+              <p class="lyr-label__meta">Podium transfer deck at 2nd floor, Type I — 30 wd<br>Retail / office delivered cold shell 40 wd (Add. Q9 / Q14), a fit-out that runs parallel with the framing above</p>
             </div>
           </li>
           <li class="lyr-label" data-at="0.45">
